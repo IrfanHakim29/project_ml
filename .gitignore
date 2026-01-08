@@ -36,3 +36,6 @@ build/
 *.egg-info/
 .next/
 out/
+# ML model files (VERY IMPORTANT)
+*.pkl
+ml_service/*.pkl
