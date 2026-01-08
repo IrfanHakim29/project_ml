@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prediksi</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="container">
+    <h2>Form Prediksi Hasil Panen</h2>
+
+    <input type="number" id="N" placeholder="Nitrogen (N)">
+    <input type="number" id="P" placeholder="Phosphor (P)">
+    <input type="number" id="K" placeholder="Kalium (K)">
+    <input type="number" id="pH" placeholder="pH Tanah">
+    <input type="number" id="rainfall" placeholder="Curah Hujan">
+    <input type="number" id="temperature" placeholder="Suhu">
+    <input type="number" id="area" placeholder="Luas Lahan (ha)">
+
+    <input type="text" id="state" placeholder="State">
+    <input type="text" id="crop_type" placeholder="Crop Type">
+    <input type="text" id="crop" placeholder="Crop">
+
+    <button onclick="predict()">Prediksi</button>
+
+    <h3 id="result"></h3>
+</div>
+
+<script src="/static/js/script.js"></script>
+</body>
+</html>

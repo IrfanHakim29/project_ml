@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - AgriPredict</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      * {
+        font-family: "Poppins", sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+      }
+
+      .gradient-text {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 280px;
+        height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        z-index: 40;
+        transition: all 0.3s ease;
+        overflow-y: auto;
+      }
+
+      .sidebar.collapsed {
+        width: 80px;
+      }
+
+      .sidebar.collapsed .sidebar-text {
+        display: none;
+      }
+
+      .sidebar.collapsed .sidebar-icon-only {
+        width: 100%;
+        text-align: center;
+      }
+
+      .main-content {
+        margin-left: 280px;
+        transition: margin-left 0.3s ease;
+        padding: 2rem;
+      }
+
+      .main-content.expanded {
+        margin-left: 80px;
+      }
+
+      .nav-item {
+        padding: 1rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+        margin: 0.5rem;
+        border-radius: 10px;
+      }
+
+      .nav-item:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      .nav-item.active {
+        background: rgba(255, 255, 255, 0.3);
+        border-left: 4px solid white;
+      }
+
+      .card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+        animation: slideIn 0.5s ease-out;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .form-group {
+        margin-bottom: 1.5rem;
+      }
+
+      .form-label {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+      }
+
+      .form-input,
+      .form-select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        font-family: "Poppins", sans-serif;
+      }
+
+      .form-input:focus,
+      .form-select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      .form-select {
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 1.5rem;
+        padding-right: 2.5rem;
+        color: #333;
+      }
+
+      .input-with-unit {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+      }
+
+      .input-with-unit input {
+        flex: 1;
+      }
+
+      .unit-label {
+        background: #f0f0f0;
+        padding: 0.75rem 1rem;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        color: #666;
+        font-weight: 600;
+        min-width: 80px;
+        text-align: center;
+      }
+
+      .btn-predict {
+        width: 100%;
+        padding: 1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: bold;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 1rem;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn-predict:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-predict:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .btn-predict.loading {
+        pointer-events: none;
+      }
+
+      .spinner {
+        display: inline-block;
+        width: 1.2rem;
+        height: 1.2rem;
+        margin-right: 0.5rem;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .prediction-result {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 15px;
+        text-align: center;
+        animation: slideIn 0.5s ease-out;
+        margin-top: 2rem;
+      }
+
+      .prediction-value {
+        font-size: 3.5rem;
+        font-weight: bold;
+        margin: 1rem 0;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .prediction-unit {
+        font-size: 1.2rem;
+        opacity: 0.9;
+      }
+
+      .prediction-label {
+        font-size: 1rem;
+        opacity: 0.85;
+        margin-top: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .error-message {
+        background: #fee;
+        color: #c33;
+        padding: 1rem;
+        border-radius: 10px;
+        margin-top: 1rem;
+        border-left: 4px solid #c33;
+        display: none;
+      }
+
+      .error-message.show {
+        display: block;
+        animation: slideIn 0.3s ease-out;
+      }
+
+      .info-section {
+        display: none;
+      }
+
+      .info-section.active {
+        display: block;
+      }
+
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-top: 1.5rem;
+      }
+
+      .info-card {
+        background: linear-gradient(
+          135deg,
+          rgba(102, 126, 234, 0.1) 0%,
+          rgba(118, 75, 162, 0.1) 100%
+        );
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid rgba(102, 126, 234, 0.2);
+      }
+
+      .info-card h4 {
+        font-weight: bold;
+        color: #667eea;
+        margin-bottom: 0.5rem;
+      }
+
+      .toggle-btn {
+        display: none;
+        position: fixed;
+        top: 1rem;
+        left: 1rem;
+        background: white;
+        border: none;
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        cursor: pointer;
+        z-index: 50;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+      }
+
+      .toggle-btn:hover {
+        transform: scale(1.05);
+      }
+
+      @media (max-width: 768px) {
+        .sidebar {
+          width: 80px;
+          box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-text {
+          display: none;
+        }
+
+        .nav-item {
+          justify-content: center;
+          padding: 1rem 0.5rem;
+          margin: 0.5rem 0;
+        }
+
+        .main-content {
+          margin-left: 80px;
+          padding: 1rem;
+        }
+
+        .toggle-btn {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-left: 0;
+        }
+
+        .card {
+          padding: 1.5rem;
+        }
+
+        .prediction-value {
+          font-size: 2.5rem;
+        }
+
+        .grid-cols-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .hidden-text {
+        display: none;
+      }
+
+      @media (min-width: 769px) {
+        .hidden-text {
+          display: inline;
+        }
+      }
+
+      .loader {
+        border: 8px solid #f3f3f3;
+        border-top: 8px solid #667eea;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 2rem auto;
+      }
+
+      .success-icon {
+        font-size: 3rem;
+        color: #4caf50;
+        margin-bottom: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <div class="p-6 border-b border-purple-400">
+        <div class="flex items-center gap-3">
+          <i class="fas fa-leaf text-2xl"></i>
+          <span class="sidebar-text text-xl font-bold">AgriPredict</span>
+        </div>
+      </div>
+
+      <nav class="mt-6">
+        <div class="nav-item active" onclick="switchSection('prediksi')">
+          <i class="fas fa-chart-bar text-xl"></i>
+          <span class="sidebar-text">Prediksi</span>
+        </div>
+        <div class="nav-item" onclick="switchSection('dataset')">
+          <i class="fas fa-database text-xl"></i>
+          <span class="sidebar-text">Dataset</span>
+        </div>
+        <div class="nav-item" onclick="switchSection('manfaat')">
+          <i class="fas fa-lightbulb text-xl"></i>
+          <span class="sidebar-text">Manfaat</span>
+        </div>
+        <div class="nav-item" onclick="goHome()">
+          <i class="fas fa-home text-xl"></i>
+          <span class="sidebar-text">Beranda</span>
+        </div>
+      </nav>
+
+      <div
+        class="absolute bottom-0 w-full p-6 border-t border-purple-400 text-sm opacity-75"
+      >
+        <p class="sidebar-text">v1.0.0</p>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+      <!-- SECTION: Prediksi -->
+      <div id="section-prediksi" class="info-section active">
+        <div class="flex items-center justify-between mb-8">
+          <div>
+            <h1 class="text-4xl font-bold text-gray-900 mb-2">
+              Prediksi Produktivitas
+            </h1>
+            <p class="text-gray-600">
+              Masukkan parameter pertanian untuk mendapatkan prediksi hasil
+              panen
+            </p>
+          </div>
+          <div class="text-right hidden md:block">
+            <div class="text-sm text-gray-600">
+              <i class="fas fa-calendar mr-2"></i><span id="currentDate"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Form Section -->
+          <div class="lg:col-span-2">
+            <div class="card">
+              <h2
+                class="text-2xl font-bold text-gray-900 mb-6 flex items-center"
+              >
+                <i class="fas fa-flask-vial mr-3 text-purple-600"></i>Parameter
+                Pertanian
+              </h2>
+
+              <form id="predictionForm">
+                <!-- Numeric Inputs -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="form-group">
+                    <label class="form-label">
+                      <i class="fas fa-leaf mr-2 text-green-600"></i>Nitrogen
+                      (N)
+                    </label>
+                    <div class="input-with-unit">
+                      <input
+                        type="number"
+                        id="N"
+                        min="0"
+                        step="0.1"
+                        placeholder="0"
+                        class="form-input"
+                        required
+                      />
+                      <span class="unit-label">mg/kg</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">
+                      <i class="fas fa-leaf mr-2 text-orange-600"></i>Fosfor (P)
+                    </label>
+                    <div class="input-with-unit">
+                      <input
+                        type="number"
+                        id="P"
+                        min="0"
+                        step="0.1"
+                        placeholder="0"
+                        class="form-input"
+                        required
+                      />
+                      <span class="unit-label">mg/kg</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">
+                      <i class="fas fa-leaf mr-2 text-blue-600"></i>Kalium (K)
+                    </label>
+                    <div class="input-with-unit">
+                      <input
+                        type="number"
+                        id="K"
+                        min="0"
+                        step="0.1"
+                        placeholder="0"
+                        class="form-input"
+                        required
+                      />
+                      <span class="unit-label">mg/kg</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">
+                      <i class="fas fa-vial mr-2 text-red-600"></i>pH Tanah
+                    </label>
+                    <div class="input-with-unit">
+                      <input
+                        type="number"
+                        id="pH"
+                        min="0"
+                        max="14"
+                        step="0.1"
+                        placeholder="7.0"
+                        class="form-input"
+                        required
+                      />
+                      <span class="unit-label">pH</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">
+                      <i class="fas fa-water mr-2 text-blue-400"></i>Curah Hujan
+                    </label>
+                    <div class="input-with-unit">
+                      <input
+                        type="number"
+                        id="rainfall"
+                        min="0"
+                        step="0.1"
+                        placeholder="0"
+                        class="form-input"
+                        required
+                      />
+                      <span class="unit-label">mm</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">
+                      <i class="fas fa-thermometer mr-2 text-orange-400"></i
+                      >Suhu
+                    </label>
+                    <div class="input-with-unit">
+                      <input
+                        type="number"
+                        id="temperature"
+                        min="0"
+                        max="50"
+                        step="0.1"
+                        placeholder="25"
+                        class="form-input"
+                        required
+                      />
+                      <span class="unit-label">°C</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group md:col-span-2">
+                    <label class="form-label">
+                      <i class="fas fa-ruler mr-2 text-purple-600"></i>Luas
+                      Lahan
+                    </label>
+                    <div class="input-with-unit">
+                      <input
+                        type="number"
+                        id="area"
+                        min="0"
+                        step="0.1"
+                        placeholder="0"
+                        class="form-input"
+                        required
+                      />
+                      <span class="unit-label">ha</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Categorical Inputs -->
+                <div class="my-6 border-t-2 border-gray-200 pt-6">
+                  <h3 class="text-lg font-bold text-gray-900 mb-4">
+                    <i class="fas fa-tags mr-2 text-purple-600"></i>Kategori
+                  </h3>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="form-group">
+                      <label class="form-label">
+                        <i class="fas fa-map-marker mr-2 text-red-600"></i
+                        >Provinsi
+                      </label>
+                      <select id="state" class="form-select" required>
+                        <option value="">Pilih Provinsi...</option>
+                        <option value="Andhra Pradesh">Andhra Pradesh</option>
+                        <option value="Arunachal Pradesh">
+                          Arunachal Pradesh
+                        </option>
+                        <option value="Assam">Assam</option>
+                        <option value="Bihar">Bihar</option>
+                        <option value="Chhattisgarh">Chhattisgarh</option>
+                        <option value="Goa">Goa</option>
+                        <option value="Gujarat">Gujarat</option>
+                        <option value="Haryana">Haryana</option>
+                        <option value="Himachal Pradesh">
+                          Himachal Pradesh
+                        </option>
+                        <option value="Jammu and Kashmir">
+                          Jammu and Kashmir
+                        </option>
+                        <option value="Jharkhand">Jharkhand</option>
+                        <option value="Karnataka">Karnataka</option>
+                        <option value="Kerala">Kerala</option>
+                        <option value="Madhya Pradesh">Madhya Pradesh</option>
+                        <option value="Maharashtra">Maharashtra</option>
+                        <option value="Manipur">Manipur</option>
+                        <option value="Meghalaya">Meghalaya</option>
+                        <option value="Mizoram">Mizoram</option>
+                        <option value="Nagaland">Nagaland</option>
+                        <option value="Odisha">Odisha</option>
+                        <option value="Punjab">Punjab</option>
+                        <option value="Rajasthan">Rajasthan</option>
+                        <option value="Sikkim">Sikkim</option>
+                        <option value="Tamil Nadu">Tamil Nadu</option>
+                        <option value="Telangana">Telangana</option>
+                        <option value="Tripura">Tripura</option>
+                        <option value="Uttar Pradesh">Uttar Pradesh</option>
+                        <option value="Uttarakhand">Uttarakhand</option>
+                        <option value="West Bengal">West Bengal</option>
+                      </select>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label">
+                        <i class="fas fa-layer-group mr-2 text-green-600"></i
+                        >Jenis Tanaman
+                      </label>
+                      <select id="crop_type" class="form-select" required>
+                        <option value="">Pilih Jenis Tanaman...</option>
+                        <option value="kharif">Kharif</option>
+                        <option value="rabi">Rabi</option>
+                        <option value="summer">Summer</option>
+                        <option value="whole year">Whole Year</option>
+                      </select>
+                    </div>
+
+                    <div class="form-group md:col-span-2">
+                      <label class="form-label">
+                        <i
+                          class="fas fa-sheaf-of-wheat mr-2 text-yellow-600"
+                        ></i
+                        >Jenis Tanaman Spesifik
+                      </label>
+                      <select id="crop" class="form-select" required>
+                        <option value="">Pilih Tanaman...</option>
+                        <option value="arecanut">Arecanut</option>
+                        <option value="banana">Banana</option>
+                        <option value="barley">Barley</option>
+                        <option value="bittergourd">Bitter Gourd</option>
+                        <option value="blackgram">Black Gram</option>
+                        <option value="blackpepper">Black Pepper</option>
+                        <option value="brinjal">Brinjal</option>
+                        <option value="cardamom">Cardamom</option>
+                        <option value="carrot">Carrot</option>
+                        <option value="cashewnuts">Cashew Nuts</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn-predict">
+                  <i class="fas fa-magic mr-2"></i>Prediksi Sekarang
+                </button>
+
+                <div id="errorMessage" class="error-message"></div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Info Panel -->
+          <div>
+            <div class="card">
+              <h3 class="text-xl font-bold text-gray-900 mb-4">
+                <i class="fas fa-info-circle mr-2 text-blue-600"></i>Panduan
+              </h3>
+              <div class="space-y-4 text-sm text-gray-600">
+                <div
+                  class="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-600"
+                >
+                  <p class="font-semibold text-blue-900 mb-1">Nitrogen (N)</p>
+                  <p>
+                    Nutrisi penting untuk pertumbuhan daun dan batang tanaman
+                  </p>
+                </div>
+                <div
+                  class="p-3 bg-green-50 rounded-lg border-l-4 border-green-600"
+                >
+                  <p class="font-semibold text-green-900 mb-1">Fosfor (P)</p>
+                  <p>Penting untuk pengembangan akar dan produksi biji</p>
+                </div>
+                <div
+                  class="p-3 bg-yellow-50 rounded-lg border-l-4 border-yellow-600"
+                >
+                  <p class="font-semibold text-yellow-900 mb-1">Kalium (K)</p>
+                  <p>Membantu kekuatan tanaman dan resistensi penyakit</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="text-xl font-bold text-gray-900 mb-4">
+                <i class="fas fa-check-circle mr-2 text-green-600"></i>Statistik
+                Model
+              </h3>
+              <div class="space-y-3">
+                <div class="flex justify-between items-center">
+                  <span class="text-gray-600">R² Score Model</span>
+                  <span class="font-bold text-purple-600">78.66%</span>
+                </div>
+
+                <div class="flex justify-between items-center">
+                  <span class="text-gray-600">Data Training</span>
+                  <span class="font-bold text-purple-600">66,916</span>
+                </div>
+
+                <div class="flex justify-between items-center">
+                  <span class="text-gray-600">Model Type</span>
+                  <span class="font-bold text-purple-600"
+                    >Random Forest Regressor</span
+                  >
+                </div>
+
+                <div class="flex justify-between items-center">
+                  <span class="text-gray-600">Parameter</span>
+                  <span class="font-bold text-purple-600">10</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Prediction Result -->
+            <div id="resultContainer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION: Tentang Dataset -->
+      <div id="section-dataset" class="info-section">
+        <h1 class="text-4xl font-bold text-gray-900 mb-6">
+          <i class="fas fa-database mr-3 text-purple-600"></i>Tentang Dataset
+        </h1>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="card">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">
+              Deskripsi Dataset
+            </h2>
+            <p class="text-gray-700 mb-4">
+              Dataset pertanian komprehensif yang berisi data produktivitas
+              hasil panen dari berbagai wilayah di India selama bertahun-tahun.
+              Dataset ini menggabungkan kondisi iklim, properti tanah, dan
+              variasi tanaman untuk memberikan wawasan mendalam tentang faktor
+              yang mempengaruhi hasil panen.
+            </p>
+            <div class="space-y-3">
+              <div class="flex items-start gap-3">
+                <i class="fas fa-check-circle text-green-600 mt-1"></i>
+                <div>
+                  <p class="font-semibold text-gray-900">
+                    66.916 Data Training
+                  </p>
+                  <p class="text-gray-600 text-sm">
+                    Digunakan dalam proses pelatihan model prediksi
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <i class="fas fa-check-circle text-green-600 mt-1"></i>
+                <div>
+                  <p class="font-semibold text-gray-900">10 Parameter Input</p>
+                  <p class="text-gray-600 text-sm">
+                    Faktor nutrisi, iklim, dan kondisi lahan
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <i class="fas fa-check-circle text-green-600 mt-1"></i>
+                <div>
+                  <p class="font-semibold text-gray-900">
+                    Berbasis Pendekatan Ilmiah
+                  </p>
+                  <p class="text-gray-600 text-sm">
+                    Menggunakan metode Random Forest Regressor
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">
+              Variabel Input
+            </h2>
+            <div class="space-y-3">
+              <div
+                class="bg-gradient-to-r from-purple-50 to-pink-50 p-3 rounded-lg"
+              >
+                <p class="font-semibold text-purple-900">Nutrisi Tanah</p>
+                <p class="text-sm text-gray-700">N, P, K dalam mg/kg</p>
+              </div>
+              <div
+                class="bg-gradient-to-r from-blue-50 to-cyan-50 p-3 rounded-lg"
+              >
+                <p class="font-semibold text-blue-900">Faktor Iklim</p>
+                <p class="text-sm text-gray-700">Curah hujan (mm), Suhu (°C)</p>
+              </div>
+              <div
+                class="bg-gradient-to-r from-green-50 to-emerald-50 p-3 rounded-lg"
+              >
+                <p class="font-semibold text-green-900">Faktor Lahan</p>
+                <p class="text-sm text-gray-700">
+                  pH tanah, Luas lahan (hektar)
+                </p>
+              </div>
+              <div
+                class="bg-gradient-to-r from-yellow-50 to-orange-50 p-3 rounded-lg"
+              >
+                <p class="font-semibold text-yellow-900">Kategori Tanaman</p>
+                <p class="text-sm text-gray-700">Provinsi, Jenis, Spesifik</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="text-2xl font-bold text-gray-900 mb-4">Distribusi Data</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div
+              class="text-center p-4 bg-gradient-to-br from-purple-100 to-purple-200 rounded-lg"
+            >
+              <p class="text-4xl font-bold text-purple-700">31</p>
+              <p class="text-gray-700 font-semibold">Provinsi</p>
+            </div>
+            <div
+              class="text-center p-4 bg-gradient-to-br from-blue-100 to-blue-200 rounded-lg"
+            >
+              <p class="text-4xl font-bold text-blue-700">18</p>
+              <p class="text-gray-700 font-semibold">Jenis Tanaman</p>
+            </div>
+            <div
+              class="text-center p-4 bg-gradient-to-br from-green-100 to-green-200 rounded-lg"
+            >
+              <p class="text-4xl font-bold text-green-700">1996-2014</p>
+              <p class="text-gray-700 font-semibold">Periode Data</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION: Tujuan & Manfaat -->
+      <div id="section-manfaat" class="info-section">
+        <h1 class="text-4xl font-bold text-gray-900 mb-6">
+          <i class="fas fa-lightbulb mr-3 text-yellow-600"></i>Tujuan & Manfaat
+        </h1>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="card">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">
+              <i class="fas fa-crosshairs mr-2 text-red-600"></i>Tujuan Sistem
+            </h2>
+            <ol class="space-y-4">
+              <li class="flex items-start gap-3">
+                <span
+                  class="flex-shrink-0 w-8 h-8 bg-red-100 text-red-600 rounded-full flex items-center justify-center font-bold"
+                  >1</span
+                >
+                <div>
+                  <p class="font-semibold text-gray-900">Prediksi Akurat</p>
+                  <p class="text-gray-600 text-sm">
+                    Menggunakan Machine Learning untuk memprediksi hasil panen
+                    dengan presisi tinggi
+                  </p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span
+                  class="flex-shrink-0 w-8 h-8 bg-red-100 text-red-600 rounded-full flex items-center justify-center font-bold"
+                  >2</span
+                >
+                <div>
+                  <p class="font-semibold text-gray-900">
+                    Pengambilan Keputusan
+                  </p>
+                  <p class="text-gray-600 text-sm">
+                    Membantu petani membuat keputusan yang tepat berdasarkan
+                    data ilmiah
+                  </p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span
+                  class="flex-shrink-0 w-8 h-8 bg-red-100 text-red-600 rounded-full flex items-center justify-center font-bold"
+                  >3</span
+                >
+                <div>
+                  <p class="font-semibold text-gray-900">Optimasi Produksi</p>
+                  <p class="text-gray-600 text-sm">
+                    Mengidentifikasi faktor yang memaksimalkan produktivitas
+                    hasil panen
+                  </p>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span
+                  class="flex-shrink-0 w-8 h-8 bg-red-100 text-red-600 rounded-full flex items-center justify-center font-bold"
+                  >4</span
+                >
+                <div>
+                  <p class="font-semibold text-gray-900">Keberlanjutan</p>
+                  <p class="text-gray-600 text-sm">
+                    Promosi pertanian berkelanjutan melalui manajemen sumber
+                    daya yang efisien
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="card">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">
+              <i class="fas fa-star mr-2 text-yellow-600"></i>Manfaat Bagi
+              Pengguna
+            </h2>
+            <div class="space-y-4">
+              <div class="p-4 border-l-4 border-green-600 bg-green-50 rounded">
+                <p class="font-semibold text-green-900 mb-1">Untuk Petani</p>
+                <ul class="text-sm text-gray-700 space-y-1">
+                  <li>• Prediksi hasil panen sebelum musim tanam</li>
+                  <li>• Optimasi penggunaan pupuk dan sumber daya</li>
+                  <li>• Peningkatan pendapatan dan efisiensi</li>
+                </ul>
+              </div>
+              <div class="p-4 border-l-4 border-blue-600 bg-blue-50 rounded">
+                <p class="font-semibold text-blue-900 mb-1">Untuk Peneliti</p>
+                <ul class="text-sm text-gray-700 space-y-1">
+                  <li>• Analisis pola dan tren pertanian</li>
+                  <li>• Penelitian faktor produktivitas</li>
+                  <li>• Validasi model agronomi</li>
+                </ul>
+              </div>
+              <div
+                class="p-4 border-l-4 border-purple-600 bg-purple-50 rounded"
+              >
+                <p class="font-semibold text-purple-900 mb-1">
+                  Untuk Pengambil Kebijakan
+                </p>
+                <ul class="text-sm text-gray-700 space-y-1">
+                  <li>• Perencanaan strategis pertanian</li>
+                  <li>• Alokasi sumber daya optimal</li>
+                  <li>• Keamanan pangan nasional</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="text-2xl font-bold text-gray-900 mb-4">
+            <i class="fas fa-rocket mr-2 text-orange-600"></i>Fitur & Keunggulan
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div
+              class="p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg"
+            >
+              <i class="fas fa-brain text-2xl text-blue-600 mb-2"></i>
+              <p class="font-semibold text-gray-900">Machine Learning</p>
+              <p class="text-sm text-gray-600">
+                Model yang terus belajar dari data baru
+              </p>
+            </div>
+            <div
+              class="p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-lg"
+            >
+              <i class="fas fa-tachometer-alt text-2xl text-green-600 mb-2"></i>
+              <p class="font-semibold text-gray-900">Real-time</p>
+              <p class="text-sm text-gray-600">Hasil dalam hitungan detik</p>
+            </div>
+            <div
+              class="p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg"
+            >
+              <i class="fas fa-mobile-alt text-2xl text-purple-600 mb-2"></i>
+              <p class="font-semibold text-gray-900">Responsif</p>
+              <p class="text-sm text-gray-600">Akses dari perangkat apapun</p>
+            </div>
+            <div
+              class="p-4 bg-gradient-to-br from-pink-50 to-pink-100 rounded-lg"
+            >
+              <i class="fas fa-lock text-2xl text-pink-600 mb-2"></i>
+              <p class="font-semibold text-gray-900">Aman</p>
+              <p class="text-sm text-gray-600">Data Anda terlindungi</p>
+            </div>
+            <div
+              class="p-4 bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg"
+            >
+              <i class="fas fa-chart-bar text-2xl text-yellow-600 mb-2"></i>
+              <p class="font-semibold text-gray-900">Analytics</p>
+              <p class="text-sm text-gray-600">Wawasan mendalam dari data</p>
+            </div>
+            <div
+              class="p-4 bg-gradient-to-br from-red-50 to-red-100 rounded-lg"
+            >
+              <i class="fas fa-headset text-2xl text-red-600 mb-2"></i>
+              <p class="font-semibold text-gray-900">Support</p>
+              <p class="text-sm text-gray-600">Tim siap membantu</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Update current date
+      function updateDate() {
+        const options = {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        };
+        document.getElementById("currentDate").textContent =
+          new Date().toLocaleDateString("id-ID", options);
+      }
+      updateDate();
+
+      // Switch sections
+      function switchSection(sectionName) {
+        // Hide all sections
+        document
+          .querySelectorAll(".info-section")
+          .forEach((el) => el.classList.remove("active"));
+
+        // Remove active class from all nav items
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((el) => el.classList.remove("active"));
+
+        // Show selected section
+        document
+          .getElementById(`section-${sectionName}`)
+          .classList.add("active");
+
+        // Add active class to clicked nav item
+        event.currentTarget.classList.add("active");
+
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // Go home
+      function goHome() {
+        window.location.href = "/";
+      }
+
+      // Handle prediction form
+      document
+        .getElementById("predictionForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const btn = e.target.querySelector('button[type="submit"]');
+          const errorDiv = document.getElementById("errorMessage");
+          errorDiv.classList.remove("show");
+
+          // Get form data
+          const data = {
+            N: parseFloat(document.getElementById("N").value),
+            P: parseFloat(document.getElementById("P").value),
+            K: parseFloat(document.getElementById("K").value),
+            pH: parseFloat(document.getElementById("pH").value),
+            rainfall: parseFloat(document.getElementById("rainfall").value),
+            temperature: parseFloat(
+              document.getElementById("temperature").value
+            ),
+            area: parseFloat(document.getElementById("area").value),
+            state: document.getElementById("state").value,
+            crop_type: document.getElementById("crop_type").value,
+            crop: document.getElementById("crop").value,
+          };
+
+          // Validate
+          if (!data.state || !data.crop_type || !data.crop) {
+            errorDiv.textContent = "❌ Mohon lengkapi semua field kategori!";
+            errorDiv.classList.add("show");
+            return;
+          }
+
+          // Show loading state
+          btn.disabled = true;
+          btn.classList.add("loading");
+          btn.innerHTML = '<span class="spinner"></span>Memproses...';
+
+          try {
+            const response = await fetch("/api/predict", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(data),
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+              throw new Error(result.error || "Gagal mendapatkan prediksi");
+            }
+
+            // Display result
+            const resultContainer = document.getElementById("resultContainer");
+            resultContainer.innerHTML = `
+                    <div class="prediction-result">
+                        <i class="fas fa-check-circle success-icon"></i>
+                        <div class="prediction-label">Prediksi Produktivitas</div>
+                        <div class="prediction-value">${result.prediction.toFixed(
+                          2
+                        )}</div>
+                        <div class="prediction-unit">${result.unit}</div>
+                        <div class="mt-4 text-sm opacity-75 text-center">
+                            <p>Berdasarkan parameter yang Anda masukkan</p>
+                            <p class="mt-2">Tanaman: <span class="font-semibold">${
+                              data.crop
+                            }</span></p>
+                            <p>Lokasi: <span class="font-semibold">${
+                              data.state
+                            }</span></p>
+                        </div>
+                    </div>
+                `;
+          } catch (error) {
+            errorDiv.textContent = "❌ Error: " + error.message;
+            errorDiv.classList.add("show");
+            console.error("Error:", error);
+          } finally {
+            btn.disabled = false;
+            btn.classList.remove("loading");
+            btn.innerHTML =
+              '<i class="fas fa-magic mr-2"></i>Prediksi Sekarang';
+          }
+        });
+    </script>
+  </body>
+</html>
